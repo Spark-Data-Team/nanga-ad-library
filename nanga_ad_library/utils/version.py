@@ -67,7 +67,10 @@ def compare_version_to_default(required_version: str, default_version: str):
                 error_found = True
             elif sec_req_v == sec_def_v:
                 # Compare the third part of each version if exists
-                ter_req_v, ter_def_v = int(req_match.group(3) or 0), int(def_match.group(3) or 0)
+                ter_req_v, ter_def_v = (
+                    int(req_match.group(3) or 0),
+                    int(def_match.group(3) or 0),
+                )
                 error_found = ter_req_v > ter_def_v
 
         # If required version is more recent than the one stored as default, use the default one and raise a warning
@@ -125,23 +128,20 @@ def get_sdk_version():
 
     # Retrieve __init__ repo file
     this_dir = os.path.dirname(__file__)
-    package_init_filename = os.path.join(this_dir, '../__init__.py')
+    package_init_filename = os.path.join(this_dir, "../__init__.py")
 
     # Extract __version__ from the init file
     version = None
-    with open(package_init_filename, 'r') as handle:
+    with open(package_init_filename, "r") as handle:
         file_content = handle.read()
         version = "v" + re.search(
-            r'^__version__\s*=\s*[\'"]([^\'"]*)[\'"]',
-            file_content, re.MULTILINE
+            r'^__version__\s*=\s*[\'"]([^\'"]*)[\'"]', file_content, re.MULTILINE
         ).group(1)
 
     # Check that the stored version is valid
     if not version:
         # To update
-        raise ValueError(
-            """Cannot find SDK version in __init__ file."""
-        )
+        raise ValueError("""Cannot find SDK version in __init__ file.""")
     else:
         check_version_format(version)
 

@@ -1,18 +1,19 @@
 import os
 
-from setuptools import setup, find_packages
-
+from setuptools import find_packages, setup
 
 this_dir = os.path.dirname(__file__)
-readme_filename = os.path.join(this_dir, 'README.md')
-requirements_filename = os.path.join(this_dir, 'requirements.txt')
+readme_filename = os.path.join(this_dir, "README.md")
+requirements_filename = os.path.join(this_dir, "requirements.txt")
 
 PACKAGE_NAME = "nanga-ad-library"
 PACKAGE_VERSION = "1.2.1"
 PACKAGE_AUTHOR = "Nanga"
 PACKAGE_AUTHOR_EMAIL = "hello@spark.do"
 PACKAGE_URL = "https://github.com/Spark-Data-Team/nanga-ad-library"
-PACKAGE_DOWNLOAD_URL = "https://github.com/Spark-Data-Team/nanga-ad-library/tarball/" + PACKAGE_VERSION
+PACKAGE_DOWNLOAD_URL = (
+    "https://github.com/Spark-Data-Team/nanga-ad-library/tarball/" + PACKAGE_VERSION
+)
 PACKAGES = find_packages()
 INCLUDE_MANIFEST = True  # Inclure les fichiers définis dans MANIFEST.in
 PACKAGE_LICENSE = "GNU General Public License v3 (GPLv3) (gpl-3.0)"
@@ -29,7 +30,7 @@ with open(requirements_filename) as f:
 
     for line in requirements_lines:
         line = line.strip()
-        if line.lower().startswith(('http://', 'https://')):
+        if line.lower().startswith(("http://", "https://")):
             DEPENDENCY_LINKS.append(line)
         else:
             PACKAGE_INSTALL_REQUIRES.append(line)
@@ -50,5 +51,5 @@ setup(
     long_description=PACKAGE_LONG_DESCRIPTION,
     install_requires=PACKAGE_INSTALL_REQUIRES,
     long_description_content_type="text/markdown",
-    dependency_links=DEPENDENCY_LINKS
+    dependency_links=DEPENDENCY_LINKS,
 )

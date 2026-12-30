@@ -1,12 +1,13 @@
 import asyncio
-import warnings
-import time
 import re
-
-from urllib.parse import unquote
+import time
+import warnings
 from datetime import datetime
+from urllib.parse import unquote
 
-from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError, Error as PlaywrightError
+from playwright.async_api import Error as PlaywrightError
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import async_playwright
 
 from nanga_ad_library.utils import *
 
@@ -97,7 +98,9 @@ class MetaAdDownloader:
             self.__download_start_date = datetime.fromtimestamp(0)
             # Raise a warning if the start_date was given but parsing failed
             if start_date and self.__verbose:
-                warnings.warn("Provided start date should match the following format '%Y-%m-%d'.")
+                warnings.warn(
+                    "Provided start date should match the following format '%Y-%m-%d'."
+                )
 
         # Store download end date
         try:
@@ -106,7 +109,9 @@ class MetaAdDownloader:
             self.__download_end_date = datetime.today()
             # Raise a warning if the start_date was given but parsing failed
             if start_date and self.__verbose:
-                warnings.warn("Provided end date should match the following format '%Y-%m-%d'.")
+                warnings.warn(
+                    "Provided end date should match the following format '%Y-%m-%d'."
+                )
 
         # Store the proxy url to use for playwright
         proxy = proxy or {}
@@ -114,7 +119,7 @@ class MetaAdDownloader:
             self.__proxy = {
                 "server": proxy.get("server"),
                 "username": proxy.get("username"),
-                "password": proxy.get("password")
+                "password": proxy.get("password"),
             }
         else:
             self.__proxy = None
@@ -136,7 +141,7 @@ class MetaAdDownloader:
             start_date=kwargs.get("download_start_date"),
             end_date=kwargs.get("download_end_date"),
             verbose=kwargs.get("verbose"),
-            proxy=kwargs.get("proxy")
+            proxy=kwargs.get("proxy"),
         )
 
         return ad_downloader
@@ -164,8 +169,8 @@ class MetaAdDownloader:
                 # Download ad_elements using smaller batches
                 updated_batches = []
                 while ad_library_batch:
-                    ad_downloader_batch = ad_library_batch[:self.MAX_BATCH_SIZE]
-                    ad_library_batch = ad_library_batch[self.MAX_BATCH_SIZE:]
+                    ad_downloader_batch = ad_library_batch[: self.MAX_BATCH_SIZE]
+                    ad_library_batch = ad_library_batch[self.MAX_BATCH_SIZE :]
 
                     # Initiate new context with a randomly generated User Agent
                     user_agent = UserAgent().pick()
@@ -174,7 +179,11 @@ class MetaAdDownloader:
                     try:
                         for ad_payload in ad_downloader_batch:
                             # Download ad elements 1 by 1
-                            updated_batch = await self.__download_ad_elements_from_public(context, ad_payload)
+                            updated_batch = (
+                                await self.__download_ad_elements_from_public(
+                                    context, ad_payload
+                                )
+                            )
                             updated_batches.append(updated_batch)
 
                     finally:
@@ -187,8 +196,10 @@ class MetaAdDownloader:
 
         return updated_batches
 
-    async def __download_ad_elements_from_private(self, context, ad_payload, previous_page=None):
-        """ [Hidden method]
+    async def __download_ad_elements_from_private(
+        self, context, ad_payload, previous_page=None
+    ):
+        """[Hidden method]
         Use scraping to extract all ad elements from the ad preview url.
         The url used is private (needs our access token).
 
@@ -206,12 +217,18 @@ class MetaAdDownloader:
             "body": None,
             "type": None,
             "carousel": [],
-            "spotted": self.__spotted
+            "spotted": self.__spotted,
         }
 
         # Check that delivery_start_date is between __download_start_date et __download_end_date
-        delivery_start_date = datetime.strptime(ad_payload.get(self.DELIVERY_START_DATE_FIELD), "%Y-%m-%d")
-        download_needed = (self.__download_start_date <= delivery_start_date <= self.__download_end_date)
+        delivery_start_date = datetime.strptime(
+            ad_payload.get(self.DELIVERY_START_DATE_FIELD), "%Y-%m-%d"
+        )
+        download_needed = (
+            self.__download_start_date
+            <= delivery_start_date
+            <= self.__download_end_date
+        )
 
         # Go to page and try ad elements extraction (only if needed and not already spotted)
         if download_needed and not self.__spotted:
@@ -237,7 +254,9 @@ class MetaAdDownloader:
                 if "login" in current_url:
                     self.__spotted = True
                     ad_elements["spotted"] = self.__spotted
-                    raise Exception(f"Meta detected a non-human behavior and redirected us to '{current_url}'.")
+                    raise Exception(
+                        f"Meta detected a non-human behavior and redirected us to '{current_url}'."
+                    )
 
                 # Deduplicate blocked videos
                 blocked_videos = list(set(interceptor.get_videos()))
@@ -245,11 +264,24 @@ class MetaAdDownloader:
                 # Store thumbnails from blocked videos
                 page_images_locator, page_images = await page.locator("img").all(), []
                 if page_images_locator:
-                    page_images = [await image.get_attribute("src") for image in page_images_locator]
-                blocked_videos_thumbnails = list(set([image for image in interceptor.get_images() if image not in page_images]))
+                    page_images = [
+                        await image.get_attribute("src")
+                        for image in page_images_locator
+                    ]
+                blocked_videos_thumbnails = list(
+                    set(
+                        [
+                            image
+                            for image in interceptor.get_images()
+                            if image not in page_images
+                        ]
+                    )
+                )
 
                 # Get Body
-                body_locator = await page.locator("""//*[@id="content"]/div/div/div/div/div/div/div[2]/div[1]""").all()
+                body_locator = await page.locator(
+                    """//*[@id="content"]/div/div/div/div/div/div/div[2]/div[1]"""
+                ).all()
                 if body_locator:
                     ad_elements["body"] = await body_locator[0].inner_text()
 
@@ -267,22 +299,32 @@ class MetaAdDownloader:
                             "landing_page": None,
                             "cta": None,
                             "caption": None,
-                            "description": None
+                            "description": None,
                         }
                         creative_path = f"""{carousel_path}[{k + 1}]/div/div"""
                         # Image
-                        image_locator = await page.locator(f"""{creative_path}/a/div[1]/img""").all()
+                        image_locator = await page.locator(
+                            f"""{creative_path}/a/div[1]/img"""
+                        ).all()
                         if image_locator:
                             links_path = creative_path + "/a"
                             captions_path = links_path + "/div[2]"
-                            creative["image"] = await image_locator[0].get_attribute("src")
+                            creative["image"] = await image_locator[0].get_attribute(
+                                "src"
+                            )
                         # Video
-                        video_locator = await page.locator(f"""{creative_path}/div[1]//video""").all()
+                        video_locator = await page.locator(
+                            f"""{creative_path}/div[1]//video"""
+                        ).all()
                         if video_locator:
                             links_path = creative_path + "/div[2]/a"
                             captions_path = links_path + "/div"
-                            creative["image"] = await video_locator[0].get_attribute("playsinline poster")
-                            creative["video"] = await video_locator[0].get_attribute("src")
+                            creative["image"] = await video_locator[0].get_attribute(
+                                "playsinline poster"
+                            )
+                            creative["video"] = await video_locator[0].get_attribute(
+                                "src"
+                            )
                         # Undetected video or empty
                         if not (image_locator or video_locator):
                             if blocked_videos:
@@ -297,23 +339,35 @@ class MetaAdDownloader:
                         # Landing page
                         landing_page_locator = await page.locator(links_path).all()
                         if landing_page_locator:
-                            creative["landing_page"] = await landing_page_locator[0].get_attribute("href")
+                            creative["landing_page"] = await landing_page_locator[
+                                0
+                            ].get_attribute("href")
                         # Call to action
-                        cta_locator = await page.locator(f"""{captions_path}/div[2]/div/div/span/div/div/div""").all()
+                        cta_locator = await page.locator(
+                            f"""{captions_path}/div[2]/div/div/span/div/div/div"""
+                        ).all()
                         if cta_locator:
                             creative["cta"] = await cta_locator[0].inner_html()
                         # Caption
-                        caption_locator = await page.locator(f"""{captions_path}/div[1]/div[1]/div/div""").all()
+                        caption_locator = await page.locator(
+                            f"""{captions_path}/div[1]/div[1]/div/div"""
+                        ).all()
                         if caption_locator:
                             creative["caption"] = await caption_locator[0].inner_html()
                         # Title
-                        title_locator = await page.locator(f"""{captions_path}/div[1]/div[2]/div/div""").all()
+                        title_locator = await page.locator(
+                            f"""{captions_path}/div[1]/div[2]/div/div"""
+                        ).all()
                         if title_locator:
                             creative["title"] = await title_locator[0].inner_html()
                         # Description
-                        description_locator = await page.locator(f"""{captions_path}/div[1]/div[3]/div/div""").all()
+                        description_locator = await page.locator(
+                            f"""{captions_path}/div[1]/div[3]/div/div"""
+                        ).all()
                         if description_locator:
-                            creative["description"] = await description_locator[0].inner_html()
+                            creative["description"] = await description_locator[
+                                0
+                            ].inner_html()
                         # Add to list
                         ad_elements["carousel"].append(creative)
 
@@ -327,30 +381,44 @@ class MetaAdDownloader:
                         "landing_page": None,
                         "cta": None,
                         "caption": None,
-                        "description": None
+                        "description": None,
                     }
-                    creative_path = f"""//*[@id="content"]/div/div/div/div/div/div/div[2]"""
+                    creative_path = (
+                        f"""//*[@id="content"]/div/div/div/div/div/div/div[2]"""
+                    )
                     # Image (with title + links)
-                    image_locator_1 = await page.locator(f"""{creative_path}/a/div[1]/img""").all()
+                    image_locator_1 = await page.locator(
+                        f"""{creative_path}/a/div[1]/img"""
+                    ).all()
                     if image_locator_1:
                         ad_elements["type"] = "image"
                         links_path = creative_path + "/a"
                         captions_path = links_path + "/div[2]"
-                        creative["image"] = await image_locator_1[0].get_attribute("src")
+                        creative["image"] = await image_locator_1[0].get_attribute(
+                            "src"
+                        )
                     # Image (without title + links)
-                    image_locator_2 = await page.locator(f"""{creative_path}/div[2]/img""").all()
+                    image_locator_2 = await page.locator(
+                        f"""{creative_path}/div[2]/img"""
+                    ).all()
                     if image_locator_2:
                         ad_elements["type"] = "image"
                         links_path = None
                         captions_path = None
-                        creative["image"] = await image_locator_2[0].get_attribute("src")
+                        creative["image"] = await image_locator_2[0].get_attribute(
+                            "src"
+                        )
                     # Video
-                    video_locator = await page.locator(f"""{creative_path}/div[2]//video""").all()
+                    video_locator = await page.locator(
+                        f"""{creative_path}/div[2]//video"""
+                    ).all()
                     if video_locator:
                         ad_elements["type"] = "video"
                         links_path = creative_path + "/div[3]/a"
                         captions_path = links_path + "/div"
-                        creative["image"] = await video_locator[0].get_attribute("playsinline poster")
+                        creative["image"] = await video_locator[0].get_attribute(
+                            "playsinline poster"
+                        )
                         creative["video"] = await video_locator[0].get_attribute("src")
                     # Undetected video or empty
                     if not (image_locator_1 or image_locator_2 or video_locator):
@@ -369,31 +437,47 @@ class MetaAdDownloader:
                         # Landing page
                         landing_page_locator = await page.locator(links_path).all()
                         if landing_page_locator:
-                            meta_landing_page = await landing_page_locator[0].get_attribute("href")
-                            creative["landing_page"] = self.__extract_lp_from_meta_url(meta_landing_page)
+                            meta_landing_page = await landing_page_locator[
+                                0
+                            ].get_attribute("href")
+                            creative["landing_page"] = self.__extract_lp_from_meta_url(
+                                meta_landing_page
+                            )
                     if captions_path:
                         # Call to action
-                        cta_locator = await page.locator(f"""{captions_path}/div[2]/div/div/span/div/div/div""").all()
+                        cta_locator = await page.locator(
+                            f"""{captions_path}/div[2]/div/div/span/div/div/div"""
+                        ).all()
                         if cta_locator:
                             creative["cta"] = await cta_locator[0].inner_html()
                         # Caption
-                        caption_locator = await page.locator(f"""{captions_path}/div[1]/div[1]/div/div""").all()
+                        caption_locator = await page.locator(
+                            f"""{captions_path}/div[1]/div[1]/div/div"""
+                        ).all()
                         if caption_locator:
                             creative["caption"] = await caption_locator[0].inner_html()
                         # Title
-                        title_locator = await page.locator(f"""{captions_path}/div[1]/div[2]/div/div""").all()
+                        title_locator = await page.locator(
+                            f"""{captions_path}/div[1]/div[2]/div/div"""
+                        ).all()
                         if title_locator:
                             creative["title"] = await title_locator[0].inner_html()
                         # Description
-                        description_locator = await page.locator(f"""{captions_path}/div[1]/div[3]/div/div""").all()
+                        description_locator = await page.locator(
+                            f"""{captions_path}/div[1]/div[3]/div/div"""
+                        ).all()
                         if description_locator:
-                            creative["description"] = await description_locator[0].inner_html()
+                            creative["description"] = await description_locator[
+                                0
+                            ].inner_html()
                     # Add to list
                     ad_elements["carousel"].append(creative)
 
                 # Check that scraping did not fail
                 if ad_elements.get("type") == "status" and not interceptor.is_empty():
-                    raise ValueError(f"Failed to scrap visuals from Meta Ad Library preview: '{preview}'")
+                    raise ValueError(
+                        f"Failed to scrap visuals from Meta Ad Library preview: '{preview}'"
+                    )
 
             except PlaywrightTimeoutError:
                 print(f"[ERROR] Timeout while loading page '{preview}'")
@@ -414,7 +498,7 @@ class MetaAdDownloader:
         return ad_payload
 
     async def __download_ad_elements_from_public(self, context, ad_payload):
-        """ [Hidden method]
+        """[Hidden method]
         Use scraping to extract all ad elements from the ad preview url.
         The ad preview url is a public link.
 
@@ -431,17 +515,25 @@ class MetaAdDownloader:
             "body": None,
             "type": None,
             "carousel": [],
-            "spotted": self.__spotted
+            "spotted": self.__spotted,
         }
 
         # Check that delivery_start_date is between __download_start_date et __download_end_date
-        delivery_start_date = datetime.strptime(ad_payload.get(self.DELIVERY_START_DATE_FIELD), "%Y-%m-%d")
-        download_needed = (self.__download_start_date <= delivery_start_date <= self.__download_end_date)
+        delivery_start_date = datetime.strptime(
+            ad_payload.get(self.DELIVERY_START_DATE_FIELD), "%Y-%m-%d"
+        )
+        download_needed = (
+            self.__download_start_date
+            <= delivery_start_date
+            <= self.__download_end_date
+        )
 
         # Go to page and try ad elements extraction (only if needed and not already spotted)
         if download_needed and not self.__spotted:
             # Extract preview url from ad payload
-            preview = current_url = f"{self.PUBLIC_PREVIEW_URL}?id={ad_payload.get('id')}"
+            preview = current_url = (
+                f"{self.PUBLIC_PREVIEW_URL}?id={ad_payload.get('id')}"
+            )
 
             # Initiate request interceptor
             interceptor = MetaRequestInterceptor(self.__verbose)
@@ -462,10 +554,14 @@ class MetaAdDownloader:
                 if "login" in current_url:
                     self.__spotted = True
                     ad_elements["spotted"] = self.__spotted
-                    raise Exception(f"Meta detected a non-human behavior and redirected us to '{current_url}'.")
+                    raise Exception(
+                        f"Meta detected a non-human behavior and redirected us to '{current_url}'."
+                    )
 
                 # Focus on the interesting part of the page
-                source_locator = page.get_by_role("dialog").locator("//div[2]/div[1]/div[2]//div[3]")
+                source_locator = page.get_by_role("dialog").locator(
+                    "//div[2]/div[1]/div[2]//div[3]"
+                )
 
                 # Get Body
                 bodies = await source_locator.locator("//div[2]/div").all()
@@ -486,7 +582,7 @@ class MetaAdDownloader:
                             "landing_page": None,
                             "cta": None,
                             "caption": None,
-                            "description": None
+                            "description": None,
                         }
                         element_locator = carousel_locator.locator(f"//div[{k}]")
                         # Image
@@ -496,26 +592,38 @@ class MetaAdDownloader:
                             creative["image"] = await images[0].get_attribute("src")
                         # Blocked video: call self.__download_ad_elements_from_private
                         else:
-                            return await self.__download_ad_elements_from_private(context, ad_payload, page)
+                            return await self.__download_ad_elements_from_private(
+                                context, ad_payload, page
+                            )
                         # Landing page
                         landing_pages = await element_locator.locator("//a").all()
                         if landing_pages:
                             meta_url = await landing_pages[0].get_attribute("href")
-                            creative["landing_page"] = self.__extract_lp_from_meta_url(meta_url)
+                            creative["landing_page"] = self.__extract_lp_from_meta_url(
+                                meta_url
+                            )
                         # Call to action
-                        ctas = await links_locator.locator("""//div[2]//div[@role="button"]/span/div/div/div""").all()
+                        ctas = await links_locator.locator(
+                            """//div[2]//div[@role="button"]/span/div/div/div"""
+                        ).all()
                         if ctas:
                             creative["cta"] = await ctas[0].inner_text()
                         # Caption
-                        captions = await links_locator.locator("//div[1]/div[1]/div/div").all()
+                        captions = await links_locator.locator(
+                            "//div[1]/div[1]/div/div"
+                        ).all()
                         if captions:
                             creative["caption"] = await captions[0].inner_text()
                         # Title
-                        titles = await links_locator.locator("//div[1]/div[2]/div/div").all()
+                        titles = await links_locator.locator(
+                            "//div[1]/div[2]/div/div"
+                        ).all()
                         if titles:
                             creative["title"] = await titles[0].inner_text()
                         # Description
-                        descriptions = await links_locator.locator("//div[1]/div[3]/div/div").all()
+                        descriptions = await links_locator.locator(
+                            "//div[1]/div[3]/div/div"
+                        ).all()
                         if descriptions:
                             creative["description"] = await descriptions[0].inner_text()
                         # Add to list
@@ -531,7 +639,7 @@ class MetaAdDownloader:
                         "landing_page": None,
                         "cta": None,
                         "caption": None,
-                        "description": None
+                        "description": None,
                     }
                     element_locator = source_locator.locator("//div[2]")
                     # Image
@@ -542,26 +650,38 @@ class MetaAdDownloader:
                         creative["image"] = await images[0].get_attribute("src")
                     # Blocked videos: call self.__download_ad_elements_from_private
                     else:
-                        return await self.__download_ad_elements_from_private(context, ad_payload, page)
+                        return await self.__download_ad_elements_from_private(
+                            context, ad_payload, page
+                        )
                     # Landing page
                     landing_pages = await element_locator.locator("//a").all()
                     if landing_pages:
                         meta_url = await landing_pages[0].get_attribute("href")
-                        creative["landing_page"] = self.__extract_lp_from_meta_url(meta_url)
+                        creative["landing_page"] = self.__extract_lp_from_meta_url(
+                            meta_url
+                        )
                     # Call to action
-                    ctas = await links_locator.locator("""//div[2]//div[@role="button"]/span/div/div/div""").all()
+                    ctas = await links_locator.locator(
+                        """//div[2]//div[@role="button"]/span/div/div/div"""
+                    ).all()
                     if ctas:
                         creative["cta"] = await ctas[0].inner_text()
                     # Caption
-                    captions = await links_locator.locator("//div[1]/div[1]/div/div").all()
+                    captions = await links_locator.locator(
+                        "//div[1]/div[1]/div/div"
+                    ).all()
                     if captions:
                         creative["caption"] = await captions[0].inner_text()
                     # Title
-                    titles = await links_locator.locator("//div[1]/div[2]/div/div").all()
+                    titles = await links_locator.locator(
+                        "//div[1]/div[2]/div/div"
+                    ).all()
                     if titles:
                         creative["title"] = await titles[0].inner_text()
                     # Description
-                    descriptions = await links_locator.locator("//div[1]/div[3]/div/div").all()
+                    descriptions = await links_locator.locator(
+                        "//div[1]/div[3]/div/div"
+                    ).all()
                     if descriptions:
                         creative["description"] = await descriptions[0].inner_text()
                     # Add to list
@@ -599,4 +719,3 @@ class MetaAdDownloader:
         landing_page = unquote(match.group(1)).split("?")[0] if match else url
 
         return landing_page
-

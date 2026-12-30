@@ -1,17 +1,17 @@
-import json
-import curlify
 import asyncio
+import json
 
-from nanga_ad_library.utils import (
-    PlatformResponse,
-    ObjectParser,
-    json_encode_top_level_param,
-    get_sdk_version
-)
-from nanga_ad_library.sessions import MetaGraphAPISession
-from nanga_ad_library.ad_libraries import MetaAdLibrary
+import curlify
+
 from nanga_ad_library.ad_downloaders import MetaAdDownloader
-
+from nanga_ad_library.ad_libraries import MetaAdLibrary
+from nanga_ad_library.sessions import MetaGraphAPISession
+from nanga_ad_library.utils import (
+    ObjectParser,
+    PlatformResponse,
+    get_sdk_version,
+    json_encode_top_level_param,
+)
 
 """
 The sdk module contains the main classe NangaAdLibrary which allows you to make requests to the platform Ad Library API
@@ -20,7 +20,6 @@ The sdk module contains the main classe NangaAdLibrary which allows you to make 
 
 
 class NangaAdLibrary:
-
     """
     Encapsulates session attributes and methods to make API calls.
     Also downloads ad elements by scrapping Ad Library preview card with Playwright.
@@ -33,7 +32,7 @@ class NangaAdLibrary:
     SDK_VERSION = get_sdk_version()
 
     HTTP_DEFAULT_HEADERS = {
-        'User-Agent': "NangaAdLibrary/%s" % SDK_VERSION,
+        "User-Agent": "NangaAdLibrary/%s" % SDK_VERSION,
     }
 
     def __init__(self, sdk_session, ad_library, ad_downloader, verbose=None):
@@ -45,7 +44,7 @@ class NangaAdLibrary:
                 and the attributes BASE_URL and LAST_VERSION.
             ad_library: {Platform}AdLibrary object that stores all parameters and useful data to help query the API
             ad_downloader: {Platform}Downloader object that will scrap preview URL and extract
-                ad elements (Title, Body, Image, Video, CTA, ...) 
+                ad elements (Title, Body, Image, Video, CTA, ...)
         """
         self.__sdk_session = sdk_session
         self.__ad_library = ad_library
@@ -94,7 +93,11 @@ class NangaAdLibrary:
             ad_library = MetaAdLibrary.init(**kwargs)
 
             # Initiate Meta Ad Downloader if "download_ads" argument is set to True
-            ad_downloader = MetaAdDownloader.init(**kwargs) if (kwargs.get("download_ads") == True) else None
+            ad_downloader = (
+                MetaAdDownloader.init(**kwargs)
+                if (kwargs.get("download_ads") == True)
+                else None
+            )
 
         else:
             # To update
@@ -128,7 +131,7 @@ class NangaAdLibrary:
         self.__ad_library = self.__ad_library.init(
             payload=payload,
             version=self.__ad_library.get_api_version(),
-            method=self.__ad_library.get_method()
+            method=self.__ad_library.get_method(),
         )
 
     def get_cursor_session(self, rank):
@@ -157,15 +160,16 @@ class NangaAdLibrary:
 
             # Include AdLibrary Payload to session params
             if self.__ad_library.get_payload:
-                encoded_payload = json_encode_top_level_param(self.__ad_library.get_payload())
+                encoded_payload = json_encode_top_level_param(
+                    self.__ad_library.get_payload()
+                )
                 self.__sdk_session.update_params(encoded_payload)
 
             session = self.__sdk_session
 
         # Get request response and encapsulate it in a PlatformResponse
         response = session.execute(
-            method=self.__ad_library.get_method(),
-            url=self.__ad_library.get_final_url()
+            method=self.__ad_library.get_method(), url=self.__ad_library.get_final_url()
         )
 
         # If debug logger enabled, print the request as CURL
@@ -178,11 +182,11 @@ class NangaAdLibrary:
             headers=response.headers,
             http_status=response.status_code,
             call={
-                'method': self.__ad_library.get_method(),
-                'path': self.__ad_library.get_final_url(),
-                'params': self.__sdk_session.get_params(),
-                'headers': self.__sdk_session.get_headers(),
-            }
+                "method": self.__ad_library.get_method(),
+                "path": self.__ad_library.get_final_url(),
+                "params": self.__sdk_session.get_params(),
+                "headers": self.__sdk_session.get_headers(),
+            },
         )
 
         # Increment the number of successful calls
@@ -201,8 +205,8 @@ class NangaAdLibrary:
         results = ResultCursor(
             api=self,
             ad_downloader=self.__ad_downloader,
-            cursor_num=len(self.__cursor_sessions)-1,
-            response=response.json()
+            cursor_num=len(self.__cursor_sessions) - 1,
+            response=response.json(),
         )
 
         return results
@@ -243,27 +247,29 @@ class ResultCursor:
         return self.__queue[index]
 
     def __process_new_response(self, response):
-        """ [Hidden method]
+        """[Hidden method]
         Add new API response to the cursor queue (first download and add to response ad elements if needed).
         Stores the "after_token" (if any) to be able to query the following records from API.
         """
         if "data" in response:
             new_batch = [ObjectParser(**row) for row in response["data"]]
             if self.__ad_downloader:
-                new_batch = asyncio.run(self.__ad_downloader.download_from_new_batch(new_batch))
+                new_batch = asyncio.run(
+                    self.__ad_downloader.download_from_new_batch(new_batch)
+                )
             self.__queue += new_batch
         if (
-                'paging' in response and
-                'cursors' in response['paging'] and
-                'after' in response['paging']['cursors'] and
-                'next' in response['paging']
+            "paging" in response
+            and "cursors" in response["paging"]
+            and "after" in response["paging"]["cursors"]
+            and "next" in response["paging"]
         ):
             self.__after_token = response["paging"]["cursors"]["after"]
         else:
             self.__after_token = None
 
     def __load_next_page(self):
-        """ [Hidden method]
+        """[Hidden method]
         Queries server for more nodes and loads them into the internal queue.
 
         Returns:

@@ -1,0 +1,14 @@
+# Dans ruff.toml et non dans un pyproject.toml, dont la présence changerait
+# la façon dont pip et build construisent le paquet.
+target-version = "py39" # plus vieux Python testé en CI
+line-length = 88
+extend-exclude = ["*.md"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
+# F403, F405 : les outils de `nanga_ad_library.utils` arrivent par `import *`.
+# E722 : existant, à corriger au cas par cas et non dans le formatage.
+ignore = ["E722", "F403", "F405"]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]
