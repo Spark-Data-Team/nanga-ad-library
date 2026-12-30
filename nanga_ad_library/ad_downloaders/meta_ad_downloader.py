@@ -1,4 +1,3 @@
-import asyncio
 import re
 import time
 import warnings
@@ -384,7 +383,7 @@ class MetaAdDownloader:
                         "description": None,
                     }
                     creative_path = (
-                        f"""//*[@id="content"]/div/div/div/div/div/div/div[2]"""
+                        """//*[@id="content"]/div/div/div/div/div/div/div[2]"""
                     )
                     # Image (with title + links)
                     image_locator_1 = await page.locator(

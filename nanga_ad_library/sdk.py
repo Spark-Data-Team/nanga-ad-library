@@ -1,5 +1,4 @@
 import asyncio
-import json
 
 import curlify
 
@@ -95,7 +94,7 @@ class NangaAdLibrary:
             # Initiate Meta Ad Downloader if "download_ads" argument is set to True
             ad_downloader = (
                 MetaAdDownloader.init(**kwargs)
-                if (kwargs.get("download_ads") == True)
+                if (kwargs.get("download_ads") == True)  # noqa: E712
                 else None
             )
 
