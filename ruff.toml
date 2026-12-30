@@ -1,6 +1,6 @@
 # Dans ruff.toml et non dans un pyproject.toml, dont la présence changerait
 # la façon dont pip et build construisent le paquet.
-target-version = "py39" # plus vieux Python testé en CI
+target-version = "py310" # plus vieux Python testé en CI
 line-length = 88
 extend-exclude = ["*.md"]
 
