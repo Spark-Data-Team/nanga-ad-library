@@ -1,5 +1,3 @@
-import pytest
-
 """
 To fill with tests to execute before Pull-Requests to ensure code modifications are valid
 """

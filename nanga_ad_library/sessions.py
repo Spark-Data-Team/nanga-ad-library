@@ -1,11 +1,10 @@
 import hashlib
 import hmac
+from enum import Enum
 
 import requests
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
-
-from enum import Enum
 
 """
 The purpose of the session module is to encapsulate authentication classes and utilities.
@@ -15,17 +14,20 @@ Based on Session module of Requests package (https://pypi.org/project/requests/)
 
 
 class ApiSession(object):
-
     DEFAULT_HEADERS = {"Accept": "application/json", "Content-Type": "application/json"}
     MAX_RETRIES = 5
     BACKOFF_FACTOR = 1
 
     def __init__(
         self,
-        cert_path=None, proxies=None, headers=None, params=None,
-        max_retries=None, backoff_factor=None,
+        cert_path=None,
+        proxies=None,
+        headers=None,
+        params=None,
+        max_retries=None,
+        backoff_factor=None,
         timeout=None,
-        verbose=False
+        verbose=False,
     ):
         """
         Initializes a requests session
@@ -39,12 +41,9 @@ class ApiSession(object):
         self.__verbose = False
 
         # Update all needed session attributes
-        self.update_headers(
-            headers or self.DEFAULT_HEADERS
-        )
+        self.update_headers(headers or self.DEFAULT_HEADERS)
         self.update_retries(
-            max_retries or self.MAX_RETRIES,
-            backoff_factor or self.BACKOFF_FACTOR
+            max_retries or self.MAX_RETRIES, backoff_factor or self.BACKOFF_FACTOR
         )
         self.update_ssl_config(cert_path)
         self.update_proxies(proxies)
@@ -84,7 +83,7 @@ class ApiSession(object):
             retries = Retry(
                 total=max_retries,
                 backoff_factor=backoff_factor,
-                status_forcelist=[500, 502, 503, 504]
+                status_forcelist=[500, 502, 503, 504],
             )
             adapter = HTTPAdapter(max_retries=retries)
             self.__requests_session.mount("http://", adapter)
@@ -187,7 +186,7 @@ class ApiSession(object):
             max_retries=self.__max_retries,
             backoff_factor=self.__backoff_factor,
             timeout=self.__timeout,
-            verbose=self.__verbose
+            verbose=self.__verbose,
         )
 
         return new_api_session
@@ -205,9 +204,13 @@ class MetaGraphAPISession(ApiSession):
 
     def __init__(
         self,
-        access_token, app_secret=None,
-        cert_path=None, proxies=None, headers=None,
-        max_retries=None, backoff_factor=None,
+        access_token,
+        app_secret=None,
+        cert_path=None,
+        proxies=None,
+        headers=None,
+        max_retries=None,
+        backoff_factor=None,
         timeout=None,
         verbose=False,
     ):
@@ -216,10 +219,14 @@ class MetaGraphAPISession(ApiSession):
         """
         # Init parent
         super().__init__(
-            cert_path=cert_path, proxies=proxies, headers=headers, params=None,
-            max_retries=max_retries, backoff_factor=backoff_factor,
+            cert_path=cert_path,
+            proxies=proxies,
+            headers=headers,
+            params=None,
+            max_retries=max_retries,
+            backoff_factor=backoff_factor,
             timeout=timeout,
-            verbose=verbose
+            verbose=verbose,
         )
 
         # Store authentication tokens
@@ -231,9 +238,9 @@ class MetaGraphAPISession(ApiSession):
         Generate a secret proof for Meta GRAPH API using app_secret and access_token.
         """
         h = hmac.new(
-            self.app_secret.encode('utf-8'),
-            msg=self.access_token.encode('utf-8'),
-            digestmod=hashlib.sha256
+            self.app_secret.encode("utf-8"),
+            msg=self.access_token.encode("utf-8"),
+            digestmod=hashlib.sha256,
         )
 
         return h.hexdigest()
@@ -270,7 +277,7 @@ class MetaGraphAPISession(ApiSession):
             max_retries=kwargs.get("max_retries"),
             backoff_factor=kwargs.get("backoff_factor"),
             timeout=kwargs.get("timeout"),
-            verbose=kwargs.get("verbose")
+            verbose=kwargs.get("verbose"),
         )
 
         # Authenticate using access token and app_secret (if provided)
@@ -288,6 +295,7 @@ class MetaSessionMandatoryArgs(Enum):
     """
     Mandatory arguments for class MetaGraphAPISession init.
     """
+
     ACCESS_TOKEN = "access_token"
 
     @classmethod
@@ -315,4 +323,4 @@ class MetaSessionMandatoryArgs(Enum):
             )
 
 
-__all__ = ['MetaGraphAPISession']
+__all__ = ["MetaGraphAPISession"]

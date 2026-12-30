@@ -161,6 +161,20 @@ pytest ./tests/
   Bump `PACKAGE_VERSION` in `setup.py` and `__version__` in `nanga_ad_library/__init__.py`, and add an entry to
   [CHANGELOG.md](CHANGELOG.md) before merging, otherwise the upload is rejected by PyPI.
 
+### Formatting
+
+The code is formatted and checked with ruff (settings in `ruff.toml`). CI rejects a badly formatted PR.
+Once per clone, so that ruff runs on every commit:
+
+```bash
+pip install -r requirements-dev.txt
+pre-commit install --allow-missing-config
+```
+
+By hand: `ruff check --fix . && ruff format .`
+
+To skip the formatting commit: `git blame --ignore-revs-file .git-blame-ignore-revs <file>` (GitHub does it on its own).
+
 ## Contributing
 
 Contributions are not yet available for members outside the Nanga project.

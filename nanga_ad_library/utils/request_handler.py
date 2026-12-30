@@ -1,7 +1,6 @@
-import os
 import json
+import os
 import random
-
 from enum import Enum
 
 from nanga_ad_library.exceptions import PlatformRequestError
@@ -12,7 +11,6 @@ Useful classes and functions to make http requests and handle their responses.
 
 
 class PlatformResponse:
-
     """
     Encapsulates a http response from the nanga Ad Library API.
     """
@@ -73,7 +71,6 @@ class PlatformResponse:
 
 
 class HttpMethod(Enum):
-
     """
     Available HTTP methods (cf https://en.wikipedia.org/wiki/HTTP#Request_methods)
     """
@@ -100,7 +97,6 @@ class HttpMethod(Enum):
 
 
 class UserAgent:
-
     """
     Generates a realistic User Agent that can be later used in web requests.
     """
@@ -151,13 +147,10 @@ def json_encode_top_level_param(params):
             params[param] = json.dumps(
                 value,
                 sort_keys=True,
-                separators=(',', ':'),  # Use compact separators to minimize string size
+                separators=(",", ":"),  # Use compact separators to minimize string size
             )
         else:
             # Leave the value unchanged if it doesn't match the types eligible for JSON encoding
             params[param] = value
 
     return params
-
-
-

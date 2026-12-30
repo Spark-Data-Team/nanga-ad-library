@@ -1,5 +1,4 @@
 import warnings
-
 from enum import Enum
 
 from nanga_ad_library.utils import *
@@ -77,21 +76,23 @@ class MetaAdLibrary:
         return self.__payload
 
     def update_payload(self, payload: dict):
-        """"
+        """ "
         Update the payload or part of it with params dict
         """
         # Check if target_political_ads needs to be updated
-        self.__target_political_ads = self.__target_political_ads or self.check_political_ads_targeting(payload)
+        self.__target_political_ads = (
+            self.__target_political_ads or self.check_political_ads_targeting(payload)
+        )
 
         # Check that the provided dict is valid
         for param_name, param_value in payload.items():
             if param_name == "fields":
-                self.__payload[param_name] = MetaField.review_fields(param_value, self.__verbose)
+                self.__payload[param_name] = MetaField.review_fields(
+                    param_value, self.__verbose
+                )
             else:
                 self.__payload[param_name] = MetaParam.ensure_validity(
-                    param_name,
-                    param_value,
-                    self.__target_political_ads
+                    param_name, param_value, self.__target_political_ads
                 )
 
     @classmethod
@@ -120,7 +121,9 @@ class MetaAdLibrary:
         MetaParam.check_mandatory_params(params)
         for param in params.keys():
             if params[param] is not None:
-                params[param] = MetaParam.ensure_validity(param, params[param], target_political_ads)
+                params[param] = MetaParam.ensure_validity(
+                    param, params[param], target_political_ads
+                )
 
         # Check fields are fully compatible for a Meta GRAPH API request and add them to params dict
         params.update({"fields": MetaField.review_fields(fields)})
@@ -145,6 +148,7 @@ class MetaLibraryMandatoryArgs(Enum):
     """
     Mandatory arguments for class MetaAdLibrary init.
     """
+
     PAYLOAD = "payload"
 
     @classmethod
@@ -173,6 +177,7 @@ class MetaLibraryHttpMethods(Enum):
     """
     HTTP methods allowed for Meta Ad Library ('ads_archive' endpoint of Meta GRAPH API).
     """
+
     GET = "GET"
 
     @classmethod
@@ -204,6 +209,7 @@ class AdStatus(Enum):
     """
     Values available for ad_active_status parameter.
     """
+
     ACTIVE = "ACTIVE"
     INACTIVE = "INACTIVE"
     ALL = "ALL"
@@ -213,6 +219,7 @@ class AdCountry(Enum):
     """
     Values available for ad_reached_countries parameter.
     """
+
     ALL = "ALL"
     BRAZIL = "BR"
     INDIA = "IN"
@@ -466,6 +473,7 @@ class AdType(Enum):
     """
     Values available for ad_type parameter.
     """
+
     ALL = "ALL"
     EMPLOYMENT_ADS = "EMPLOYMENT_ADS"
     FINANCIAL_PRODUCTS_AND_SERVICES_ADS = "FINANCIAL_PRODUCTS_AND_SERVICES_ADS"
@@ -477,6 +485,7 @@ class AudienceSizeMax(Enum):
     """
     Values available for estimated_audience_size_max parameter.
     """
+
     _1K = 1000
     _5K = 5000
     _10K = 10000
@@ -490,6 +499,7 @@ class AudienceSizeMin(Enum):
     """
     Values available for estimated_audience_size_min parameter.
     """
+
     _1H = 100
     _1K = 1000
     _5K = 5000
@@ -505,6 +515,7 @@ class AdLanguages(Enum):
     Values available for languages parameter.
     Language codes are based on the ISO 639-1 language codes and also includes ISO 639-3 language codes CMN and YUE
     """
+
     # ISO 639-1 codes
     AFAR = "aa"
     ABKHAZIAN = "ab"
@@ -699,6 +710,7 @@ class MediaType(Enum):
     """
     Values available for media_type parameter.
     """
+
     ALL = "ALL"
     IMAGE = "IMAGE"
     MEME = "MEME"
@@ -710,6 +722,7 @@ class AdPlacement(Enum):
     """
     Values available for publisher_platforms parameter.
     """
+
     FACEBOOK = "FACEBOOK"
     INSTAGRAM = "INSTAGRAM"
     AUDIENCE_NETWORK = "AUDIENCE_NETWORK"
@@ -723,6 +736,7 @@ class SearchType(Enum):
     """
     Values available for search_type parameter.
     """
+
     THREADS = "THREADS"
     KEYWORD_EXACT_PHRASE = "KEYWORD_EXACT_PHRASE"
 
@@ -731,6 +745,7 @@ class EuropeanCountry(Enum):
     """
     Values available for ad_reached_countries parameter that match EU countries.
     """
+
     AUSTRIA = "AT"
     BELGIUM = "BE"
     BULGARIA = "BG"
@@ -775,6 +790,7 @@ class MetaParam(Enum):
             t_types: Tuple of authorized types for the provided values (if empty tuple: all types are accepted).
             max_len: Max authorized length for the parameter value (if None: no size restrictions).
     """
+
     AD_STATUS = {
         "name": "ad_active_status",
         "class": AdStatus,
@@ -785,8 +801,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     AD_DELIVERY_MAX = {
         "name": "ad_delivery_date_max",
@@ -798,8 +814,8 @@ class MetaParam(Enum):
             "date_format": "%Y-%m-%d",
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     AD_DELIVERY_MIN = {
         "name": "ad_delivery_date_min",
@@ -811,8 +827,8 @@ class MetaParam(Enum):
             "date_format": "%Y-%m-%d",
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     AD_COUNTRY = {
         "name": "ad_reached_countries",
@@ -824,8 +840,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": True,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     AD_TYPE = {
         "name": "ad_type",
@@ -837,8 +853,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     BYLINE = {
         "name": "bylines",
@@ -850,8 +866,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": True,
             "t_types": tuple([str]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     LOCAL_DELIVERY = {
         "name": "delivery_by_region",
@@ -863,8 +879,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": True,
             "t_types": tuple([str]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     AUDIENCE_MAX = {
         "name": "estimated_audience_size_max",
@@ -876,8 +892,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     AUDIENCE_MIN = {
         "name": "estimated_audience_size_min",
@@ -889,8 +905,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     LANGUAGE = {
         "name": "languages",
@@ -902,8 +918,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": True,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     MEDIA_TYPE = {
         "name": "media_type",
@@ -915,8 +931,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     PLACEMENT = {
         "name": "publisher_platforms",
@@ -928,8 +944,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": True,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     PAGE = {
         "name": "search_page_ids",
@@ -941,8 +957,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": True,
             "t_types": tuple([int]),
-            "max_len": 10
-        }
+            "max_len": 10,
+        },
     }
     SEARCH_TERM = {
         "name": "search_terms",
@@ -954,8 +970,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([str]),
-            "max_len": 100
-        }
+            "max_len": 100,
+        },
     }
     SEARCH_TYPE = {
         "name": "search_type",
@@ -967,8 +983,8 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
     UNMASK_REMOVED_CONTENT = {
         "name": "unmask_removed_content",
@@ -980,12 +996,14 @@ class MetaParam(Enum):
             "date_format": None,
             "is_list": False,
             "t_types": tuple([bool]),
-            "max_len": None
-        }
+            "max_len": None,
+        },
     }
 
     @classmethod
-    def ensure_validity(cls, param_name: str, param_value: str, target_political_ads: bool):
+    def ensure_validity(
+        cls, param_name: str, param_value: str, target_political_ads: bool
+    ):
         """
         Check that a parameter provided value is valid for the Meta Ad Library API
             (cf https://developers.facebook.com/docs/graph-api/reference/ads_archive/)
@@ -1002,7 +1020,8 @@ class MetaParam(Enum):
 
         # List available parameters (only_political params are available only if target_political_ads)
         available_params = {
-            member.value.get("name"): member.value for member in cls
+            member.value.get("name"): member.value
+            for member in cls
             if target_political_ads or not member.value.get("only_political")
         }
 
@@ -1028,14 +1047,14 @@ class MetaParam(Enum):
                 param=param_name,
                 value=param_value,
                 accepted_values=accepted_values,
-                is_list=expected_type_dict.get("is_list")
+                is_list=expected_type_dict.get("is_list"),
             )
         # # When param is expected to be a date check it is and apply format
         elif expected_type_dict.get("is_date"):
             param_value = enforce_date_param_format(
                 param=param_name,
                 value=param_value,
-                date_format=expected_type_dict.get("date_format")
+                date_format=expected_type_dict.get("date_format"),
             )
         # # When types specs are given, check the provided value complies:
         else:
@@ -1043,7 +1062,7 @@ class MetaParam(Enum):
                 param=param_name,
                 value=param_value,
                 types=expected_type_dict.get("t_types"),
-                is_list=expected_type_dict.get("is_list")
+                is_list=expected_type_dict.get("is_list"),
             )
             # If param has a maximal size: ensure it's shorter than the limit
             max_len = expected_type_dict.get("max_len")
@@ -1074,13 +1093,19 @@ class MetaParam(Enum):
         """
 
         # Retrieve mandatory params using "mandatory_level" key
-        mandatory_params = [member.value for member in cls if member.value.get("mandatory_level")]
+        mandatory_params = [
+            member.value for member in cls if member.value.get("mandatory_level")
+        ]
 
         # Check which of these mandatory params are provided
         params_checker = {}
         params_display = {}
         for mandatory_param in mandatory_params:
-            name, level, provided = mandatory_param.get("name"), str(mandatory_param.get("mandatory_level")), False
+            name, level, provided = (
+                mandatory_param.get("name"),
+                str(mandatory_param.get("mandatory_level")),
+                False,
+            )
             # Update params display
             try:
                 params_display[level].append(name)
@@ -1094,16 +1119,18 @@ class MetaParam(Enum):
         # Check provided parameters are sufficient
         if not all(params_checker.values()):
             # Prepare error message
-            min_missing_level = min([key for key, value in params_checker.items() if not value])
+            min_missing_level = min(
+                [key for key, value in params_checker.items() if not value]
+            )
             missing_params = params_display[min_missing_level]
             if len(missing_params) == 1:
                 error_message = f"""The parameter {missing_params[0]} is required."""
             else:
-                error_message = f"""Parameters {' & '.join(missing_params)} cannot be both empty."""
+                error_message = (
+                    f"""Parameters {" & ".join(missing_params)} cannot be both empty."""
+                )
             # To update
-            raise ValueError(
-                error_message
-            )
+            raise ValueError(error_message)
 
 
 class MetaField(Enum):
@@ -1116,147 +1143,124 @@ class MetaField(Enum):
         mandatory: Whether the field is expected to be provided to Meta GRAPH API.
         warning: Warning message to display when the field is provided in the request. (Special behaviours)
     """
-    ID = {
-        "name": "id",
-        "mandatory": True,
-        "warning": None
-    }
-    AD_CREATION_TIME = {
-        "name": "ad_creation_time",
-        "mandatory": True,
-        "warning": None
-    }
+
+    ID = {"name": "id", "mandatory": True, "warning": None}
+    AD_CREATION_TIME = {"name": "ad_creation_time", "mandatory": True, "warning": None}
     AD_CREATIVE_BODIES = {
         # Meta's Ad Library API field is "ad_creative_bodies" (no "link"); the
         # previous "ad_creative_link_bodies" was not a valid Graph API field, so
         # review_fields() silently dropped it and ad bodies were never returned.
         "name": "ad_creative_bodies",
         "mandatory": False,
-        "warning": None
+        "warning": None,
     }
     AD_CREATIVE_LINK_CAPTIONS = {
         "name": "ad_creative_link_captions",
         "mandatory": False,
-        "warning": None
+        "warning": None,
     }
     AD_CREATIVE_LINK_DESCRIPTIONS = {
         "name": "ad_creative_link_descriptions",
         "mandatory": False,
-        "warning": None
+        "warning": None,
     }
     AD_CREATIVE_LINK_TITLES = {
         "name": "ad_creative_link_titles",
         "mandatory": False,
-        "warning": None
+        "warning": None,
     }
     AD_DELIVERY_START_TIME = {
         "name": "ad_delivery_start_time",
         "mandatory": True,
-        "warning": None
+        "warning": None,
     }
     AD_DELIVERY_STOP_TIME = {
         "name": "ad_delivery_stop_time",
         "mandatory": True,
-        "warning": None
+        "warning": None,
     }
-    AD_SNAPSHOT_URL = {
-        "name": "ad_snapshot_url",
-        "mandatory": True,
-        "warning": None
-    }
+    AD_SNAPSHOT_URL = {"name": "ad_snapshot_url", "mandatory": True, "warning": None}
     AGE_COUNTRY_GENDER_REACH_BREAKDOWN = {
         "name": "age_country_gender_reach_breakdown",
         "mandatory": False,
-        "warning": "The 'age_country_gender_reach_breakdown' field is available only for ads delivered to the EU" +
-                   "and POLITICAL_AND_ISSUE_ADS delivered to Brazil."
+        "warning": "The 'age_country_gender_reach_breakdown' field is available only for ads delivered to the EU"
+        + "and POLITICAL_AND_ISSUE_ADS delivered to Brazil.",
     }
     BENEFICIARY_PAYERS = {
         "name": "beneficiary_payers",
         "mandatory": False,
-        "warning": "The 'beneficiary_payers' field is available only for ads delivered to the EU."
+        "warning": "The 'beneficiary_payers' field is available only for ads delivered to the EU.",
     }
     BR_TOTAL_REACH = {
         "name": "br_total_reach",
         "mandatory": False,
-        "warning": "The 'br_total_reach' field is available for POLITICAL_AND_ISSUE_ADS delivered to Brazil."
+        "warning": "The 'br_total_reach' field is available for POLITICAL_AND_ISSUE_ADS delivered to Brazil.",
     }
     BYLINES = {
         "name": "bylines",
         "mandatory": False,
-        "warning": "The 'bylines' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'bylines' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
     CURRENCY = {
         "name": "currency",
         "mandatory": False,
-        "warning": "The 'currency' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'currency' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
     DELIVERY_BY_REGION = {
         "name": "delivery_by_region",
         "mandatory": False,
-        "warning": "The 'delivery_by_region' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'delivery_by_region' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
     DEMOGRAPHIC_DISTRIBUTION = {
         "name": "demographic_distribution",
         "mandatory": False,
-        "warning": "The 'demographic_distribution' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'demographic_distribution' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
     ESTIMATED_AUDIENCE_SIZE = {
         "name": "estimated_audience_size",
         "mandatory": False,
-        "warning": "The 'estimated_audience_size' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'estimated_audience_size' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
     EU_TOTAL_REACH = {
         "name": "eu_total_reach",
         "mandatory": False,
-        "warning": "The 'eu_total_reach' field is available only for ads delivered to the EU."
+        "warning": "The 'eu_total_reach' field is available only for ads delivered to the EU.",
     }
     IMPRESSIONS = {
         "name": "impressions",
         "mandatory": False,
-        "warning": "The 'impressions' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'impressions' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
-    LANGUAGES = {
-        "name": "languages",
-        "mandatory": False,
-        "warning": None
-    }
-    PAGE_ID = {
-        "name": "page_id",
-        "mandatory": True,
-        "warning": None
-    }
-    PAGE_NAME = {
-        "name": "page_name",
-        "mandatory": True,
-        "warning": None
-    }
+    LANGUAGES = {"name": "languages", "mandatory": False, "warning": None}
+    PAGE_ID = {"name": "page_id", "mandatory": True, "warning": None}
+    PAGE_NAME = {"name": "page_name", "mandatory": True, "warning": None}
     PUBLISHER_PLATFORMS = {
         "name": "publisher_platforms",
         "mandatory": False,
-        "warning": None
+        "warning": None,
     }
     SPEND = {
         "name": "spend",
         "mandatory": False,
-        "warning": "The 'spend' field is available only for POLITICAL_AND_ISSUE_ADS."
+        "warning": "The 'spend' field is available only for POLITICAL_AND_ISSUE_ADS.",
     }
     TARGET_AGES = {
         "name": "target_ages",
         "mandatory": False,
-        "warning": "The 'target_ages' field is available only for ads delivered to the EU and " +
-                   "POLITICAL_AND_ISSUE_ADS delivered to Brazil."
+        "warning": "The 'target_ages' field is available only for ads delivered to the EU and "
+        + "POLITICAL_AND_ISSUE_ADS delivered to Brazil.",
     }
     TARGET_GENDER = {
         "name": "target_gender",
         "mandatory": False,
-        "warning": "The 'target_gender' field is available only for ads delivered to the EU and " +
-                   "POLITICAL_AND_ISSUE_ADS delivered to Brazil."
+        "warning": "The 'target_gender' field is available only for ads delivered to the EU and "
+        + "POLITICAL_AND_ISSUE_ADS delivered to Brazil.",
     }
     TARGET_LOCATIONS = {
         "name": "target_locations",
         "mandatory": False,
-        "warning": "The 'target_locations' field is available only for ads delivered to the EU and " +
-                   "POLITICAL_AND_ISSUE_ADS delivered to Brazil."
+        "warning": "The 'target_locations' field is available only for ads delivered to the EU and "
+        + "POLITICAL_AND_ISSUE_ADS delivered to Brazil.",
     }
 
     @classmethod
@@ -1275,10 +1279,14 @@ class MetaField(Enum):
         """
 
         # Store fields in a dict
-        meta_fields = {member.value.get("name"): member.value.get("warning") for member in cls}
+        meta_fields = {
+            member.value.get("name"): member.value.get("warning") for member in cls
+        }
 
         # Add mandatory fields if not provided
-        mandatory_fields = [member.value.get("name") for member in cls if member.value.get("mandatory")]
+        mandatory_fields = [
+            member.value.get("name") for member in cls if member.value.get("mandatory")
+        ]
 
         reviewed_fields = mandatory_fields
         # Review each provided field
@@ -1294,11 +1302,12 @@ class MetaField(Enum):
                     warning = field_warning
             else:
                 # If the provided field is not in the list, warn the user
-                warning = f"""{field} is not an available field for Meta Ad Library API."""
+                warning = (
+                    f"""{field} is not an available field for Meta Ad Library API."""
+                )
 
             # Display a warning if needed
             if warning and verbose:
                 warnings.warn(warning)
 
         return reviewed_fields
-
