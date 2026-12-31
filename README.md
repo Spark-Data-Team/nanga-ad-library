@@ -62,7 +62,7 @@ Only `platform="meta"` is accepted today; any other value raises a `ValueError`.
 
 ## Installation
 
-Install the package from PyPI (Python 3.9 to 3.13):
+Install the package from PyPI (Python 3.10 to 3.13):
 ```bash
 pip install nanga-ad-library --upgrade
 ```
@@ -156,7 +156,7 @@ playwright install --with-deps
 pytest ./tests/
 ```
 
-- Tests run on every pull request to `main` (Python 3.9 to 3.13), see `.github/workflows/test_new_pull_request.yml`.
+- Tests run on every pull request to `main` (Python 3.10 to 3.13), see `.github/workflows/test_new_pull_request.yml`.
 - Every push to `main` builds the package and publishes it to PyPI (`.github/workflows/publish_new_version.yml`).
   Bump `PACKAGE_VERSION` in `setup.py` and `__version__` in `nanga_ad_library/__init__.py`, and add an entry to
   [CHANGELOG.md](CHANGELOG.md) before merging, otherwise the upload is rejected by PyPI.
